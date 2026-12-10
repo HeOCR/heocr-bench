@@ -3,7 +3,8 @@
 The adapters load caller-supplied local inputs. Dataset assets, references
 and predictions retain their original terms. Record the authorized scope,
 input hashes, exact runtime and reader settings before a benchmark run.
-This harness does not fetch datasets, contact OCR APIs or publish scores.
+This harness does not fetch datasets, contact OCR APIs or publish scores. For one-command scoring
+against pinned public upstream sources, see [the open sets](../open_sets.md).
 
 - [Pinkas](pinkas/README.md) uses publisher test pages and PAGE XML.
 - [CHURRO-DS](churro/README.md) uses Hebrew page rows in native Parquet.

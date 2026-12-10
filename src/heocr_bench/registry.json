@@ -17,6 +17,258 @@
           "carriers": 65
         }
       }
+    },
+    "dictarashi-test": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://github.com/Dicta-Israel-Center-for-Text-Analysis/dicta_ocr",
+          "revision": "fc3b92ca07a8703b2726a63600afc71d8ba2525d",
+          "loader": "dictarashi",
+          "files": {
+            "test-set/lines.json": "5768c39407d1e3826f849a1e7f32071bcef439b239b99c1eecc7ad6684f7c58d",
+            "evaluate.py": "6ab6734d2aff8466a72fa5537476db591493eb3495b223d281726b24368937cf"
+          },
+          "manifest_sha256": "c1f3db8ddb4651becf51027bf720acdf9951798d0cf8dbf6a617c5e2ad027688",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 1120,
+          "unit": "line",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "dictarashi_letters_cer",
+            "definition": "The paper's CER: norm(text, 'letters') and lev() from the pinned evaluate.py on both sides (NFC, no pointing or cantillation, only Hebrew letters, digits and spaces); edits pooled over the 1,120 body lines, divided by pooled reference characters."
+          },
+          "licence": "CC BY-NC 4.0 (test set and model, per the DictaRashi report)"
+        }
+      }
+    },
+    "glotocr-heb": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://huggingface.co/datasets/cis-lmu/GlotOCR-bench",
+          "revision": "6a4b2d6785399357b46af6c989173ba3d9e9be8e",
+          "loader": "glotocr",
+          "files": {
+            "v1.0/Hebr_000.parquet": "e5fa3ef80f2d7d0f551a66df3e4805915b701e06b1c5ee24f430e8e47fca0727"
+          },
+          "manifest_sha256": "aa0a932584a3801e8273d6b1d0df496acdef44578f5b08932bc01bea3521efb2",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 200,
+          "unit": "image",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "glotocr_cer_mean",
+            "definition": "GlotOCR-bench's cer() from evaluation/metrics/utils.py at cisnlp/GlotOCR-bench@2422497a (the minimum over six case, accent and reversed-reference candidates of a whitespace-free edit distance, divided by the stripped reference length, capped at 1), on configs.extract_default(prediction); mean over the 200 images."
+          },
+          "licence": "open-evaluation (gated on Hugging Face: evaluation only, no training, no redistribution)",
+          "owner_code": {
+            "source": "https://github.com/cisnlp/GlotOCR-bench",
+            "revision": "2422497a5897efecf6dd07f7ed6b5d660b2f9365",
+            "vendored": "owner/glotocr",
+            "licence": "MIT",
+            "files": {
+              "evaluation/metrics/utils.py": "35bdcc756406391415727a14317c1a4a99f3c0bee22bb49e07edc0b7c1f8a48e",
+              "evaluation/metrics/configs.py": "fe223ce547f269afd313442ece95b799f364330fc3383c7270a5809f4d6bc07e"
+            }
+          },
+          "gated": true
+        }
+      }
+    },
+    "rivok-v1-oldbooks": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://github.com/RivoksLab/hebrew-ocr-benchmark",
+          "revision": "2173f31b44fcd3dd7ef57fff0fc9c9803c65d9e2",
+          "loader": "rivok",
+          "files": {
+            "data/set-v1/lines_oldbooks.jsonl": "fdb0b6dfcdbb3718682a18e56662c00ca303798fbc207782cc3f2f385816c47f",
+            "scoring/score.py": "8846fb6687ce432919e02badee4a80b101643c4bdf0c8fd8e1c6d40b54f32446"
+          },
+          "manifest_sha256": "2cd224a5f34e09a4739a5ba59a6c9d0b207efe0ef41eefeed6cad84d880d2891",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 1087,
+          "unit": "line",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "rivok_oldbooks_cer",
+            "definition": "set-v1's scoring/score.py old-book CER: ob_norm() and lev() on both sides; edits pooled over the 1,087 lines, divided by pooled reference characters."
+          },
+          "licence": "CC BY-SA 4.0 (data); Apache-2.0 (scorer)",
+          "group": "lines_oldbooks"
+        }
+      }
+    },
+    "rivok-v1-mixed-he": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://github.com/RivoksLab/hebrew-ocr-benchmark",
+          "revision": "2173f31b44fcd3dd7ef57fff0fc9c9803c65d9e2",
+          "loader": "rivok",
+          "files": {
+            "data/set-v1/lines_mixed_synth.jsonl": "7f78f98c8f9b905df4d4684588a2f2e1f7f9d2d272a8dfdb7a1076e5db653ffe",
+            "scoring/hmb/text.py": "d520c5af45330d97b5c5932d465447eb1c75e4718b17b3921ddd0cfe05921046"
+          },
+          "manifest_sha256": "492905f96d35dcc38d0dead5d983aa29a071aee3c4d5ff1fa581e0ae8a099191",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 180,
+          "unit": "line",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "rivok_mixed_cer",
+            "definition": "set-v1's mixed-line CER (scoring/hmb/metrics.py score_rows 'edits'/'chars'): hmb/text.py norm() and lev() on both sides; edits pooled over the 180 lines with a Hebrew letter, divided by pooled max(1, reference characters). Not comparable with the owner's published figure over all 300 lines."
+          },
+          "licence": "CC BY-SA 4.0 (data); Apache-2.0 (scorer)",
+          "group": "lines_mixed_synth"
+        }
+      }
+    },
+    "rivok-v1-pages": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://github.com/RivoksLab/hebrew-ocr-benchmark",
+          "revision": "2173f31b44fcd3dd7ef57fff0fc9c9803c65d9e2",
+          "loader": "rivok",
+          "files": {
+            "data/set-v1/pages.jsonl": "5226d87ced4f73eab06590f8b48c342cc959fed8261f0b0da264171700b6a166",
+            "scoring/score.py": "8846fb6687ce432919e02badee4a80b101643c4bdf0c8fd8e1c6d40b54f32446"
+          },
+          "manifest_sha256": "e982214d66dc6ae16745a01dbcd5f9d57c7049cbe2572cdef7d521befba88449",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 9,
+          "unit": "page",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "rivok_page_cer",
+            "definition": "set-v1's scoring/score.py page CER: pg_norm() then PG_FOLD on the reference lines joined by spaces and on the prediction's lines joined by spaces, lev(); edits pooled over the 9 pages, divided by pooled reference characters."
+          },
+          "licence": "CC BY-SA 4.0 (data); Apache-2.0 (scorer)",
+          "group": "pages"
+        }
+      }
+    },
+    "omniparse-heb": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://huggingface.co/datasets/datalab-to/omni_parse_bench",
+          "revision": "510573fa73f3e5f974ea616d57dcc93db9fe9596",
+          "loader": "omniparse",
+          "files": {
+            "manifest.parquet": "5cc5611ad6e1d32e0e39c91ce23da913e63ba775e414a7734c7d9c1768139c6b",
+            "gold/multiling_finepdfs-hbo_Hebr_64070277-p1.json": "495be292543af22b1a4f197c61c002770b5ded30941dec798cb41fdd172c34dc",
+            "gold/multiling_finepdfs-heb_Hebr_41028267-p1.json": "2f7995d6015bd27e96bd013c389332d1127a90280d666bce1f502d5be523934c",
+            "gold/multiling_finepdfs-images_hbo_Hebr_64070277-p1.json": "572d1ec6e314d7d223137b54ebaf25350372d33625ff28a9a26bcaaa90c93f30",
+            "gold/multiling_finepdfs-images_heb_Hebr_41028267-p1.json": "d2300487f7420060a7980d352216ee0a54d977b3a46ce99a6a7bd0622bd768ae",
+            "gold/multiling_finepdfs-images_heb_Hebr_75416982-p1.json": "1b9f30a6aa675cf8f93aec45e14f761dfcf79576797c3e32da02cd2f3054c2e6",
+            "gold/multiling_finepdfs-images_ydd_Hebr_48174878-p1.json": "f81ad4edfe8cc56e73a2a64dd33fad8a6d9a187c0177061ee901adacf8b69bac",
+            "gold/multiling_finepdfs-ydd_Hebr_48174878-p1.json": "13ed44659dd7d6983587f560f9a262f41b349df1714f09cdaf229ab65b231a96",
+            "gold/synth_copies-images_sv069ff112-p1.json": "e220b37c96669aa07073b85a6abffead60bbdd00fbc703b73ea539bfb8369cd1",
+            "gold/synth_copies-sv069ff112-p1.json": "4ed39670b7a7b607b1e9ad5cff2560fc8fd1f7f7a2de35db2e14054c6905d63f"
+          },
+          "manifest_sha256": "b783f49dc3808d897dcf05ac6d0205754a5230873fdca676bfebfa1218b6835d",
+          "headline_view": "all",
+          "metric": "test_pass",
+          "units": 9,
+          "unit": "page",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": null,
+          "licence": "per source (CC BY 4.0 tests; FinePDFs pages ODC-BY; documents keep their owners' rights)",
+          "tests": 30,
+          "owner_scorer": {
+            "package": "omni-parse-bench",
+            "version": "1.7.0",
+            "wheel_sha256": "d51447762859ac09f81b7cd4a9ec072ad491d66b881f43e08972ff3cea150eb8"
+          }
+        }
+      }
+    },
+    "churro-ds-heb": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://huggingface.co/datasets/stanford-oval/churro-dataset",
+          "revision": "cbeaba69179d5de122fbbc9e97b2a7d97942f688",
+          "loader": "churro",
+          "files": {
+            "data/test-00000-of-00003.parquet": "57d0966047e21a83353098bcd0fde38a02d1f0647e8f72ac9938570946765431"
+          },
+          "manifest_sha256": "af9843b8247083f3bc968415fbbb71fddc2d898e36b8f6b020f3be0736d4b9b8",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 30,
+          "unit": "page",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": {
+            "name": "churro_nls_mean",
+            "definition": "CHURRO's normalized Levenshtein similarity (higher is better): the publisher's Hebrew normalisation (heocr_bench.churro_metric, adapted from stanford-oval/Churro@23c3ac65), then 1 - distance / max(lengths) per page; mean over the 30 Hebrew pages."
+          },
+          "licence": "research use under the publisher's terms; each source keeps its conditions"
+        }
+      }
+    },
+    "metatr": {
+      "version": "1",
+      "splits": {
+        "test": {
+          "family": "external",
+          "reference_access": "public",
+          "source": "https://huggingface.co/datasets/Teklia/ATR-benchmark",
+          "revision": "8a7b26adcf5d054f173c8f288dbdaca4d3fd5d7f",
+          "loader": "metatr",
+          "files": {
+            "data/test-00000-of-00001.parquet": "0a34c30f9ed4a2e08c0ffd43a0d91f8d7d62de8ef59d69f8a9b58b2f9eed7809"
+          },
+          "manifest_sha256": "91bfc2a9b2bd831b23bea06807cbb012b3073e226ed2bfb04e8eb3142cae093e",
+          "headline_view": "all",
+          "metric": "micro_cer",
+          "units": 10,
+          "unit": "page",
+          "protocol": "open-external-v1",
+          "normalization": "line_fold_v1",
+          "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
+          "owner_metric": null,
+          "licence": "not stated on the dataset card; pages from CHURRO, which keeps its sources' conditions",
+          "subset": "Churro-Hebrew"
+        }
+      }
     }
   }
 }

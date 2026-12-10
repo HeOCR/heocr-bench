@@ -26,14 +26,22 @@ class Carrier:
     retained: list[bool]
 
 
+def registry():
+    return json.loads(files("heocr_bench").joinpath("registry.json").read_bytes())
+
+
 def split_descriptor(set_id, split):
-    registry = json.loads(files("heocr_bench").joinpath("registry.json").read_bytes())
     try:
-        entry = registry["sets"][set_id]["splits"][split]
+        entry = registry()["sets"][set_id]["splits"][split]
     except KeyError as exc:
         raise ValueError(f"Unknown set or split: {set_id}/{split}") from exc
     if entry["reference_access"] != "public":
         raise ValueError(f"{set_id}/{split} requires server-side scoring")
+    if entry.get("family") == "external":
+        from .open_sets import check_descriptor
+
+        check_descriptor(entry)
+        return entry
     if (entry["protocol"], entry["normalization"], entry["normalization_source_sha256"]) != (
         "page-cer-v1", "line_fold_v1", PROFILE_SHA
     ):
