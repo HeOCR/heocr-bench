@@ -114,7 +114,7 @@ The 30 tests tagged `Hebr` (Hebrew script, Yiddish included) that are not `layou
 pages whose pinned `gold/<page_id>.json` holds them (5 documents). Each page's input is the manifest's
 `doc_path` (`pages/<page_id>.pdf` or `.png`). A prediction file holds the page's HTML output; an empty file
 fails every test on its page. Grading uses `omni-parse-bench==1.7.0`, the version the owner graded the
-published table with; use the `[external,omni]` extras in the pinned install command above. The extra installs the published wheel by SHA-256. The scorer checks the recorded installation hash and the installed package files against the distribution record. The CLI also reports failure share, which the leaderboard uses for lower-is-better ranking.
+published table with; use Python 3.12 or later with the `[external,omni]` extras in the pinned install command above. The extra installs the published wheel by SHA-256. The scorer checks the recorded installation hash and the installed package files against the distribution record. The CLI also reports failure share, which the leaderboard uses for lower-is-better ranking.
 Licence: per source (tests CC BY 4.0; FinePDFs pages ODC-BY; documents keep their owners' rights).
 
 ### CHURRO-DS, Hebrew (`churro-ds-heb`)
