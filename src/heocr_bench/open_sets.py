@@ -153,6 +153,8 @@ def asset(entry, root, name):
         if file_sha256(local) != expected:
             raise ValueError(f"SHA-256 mismatch: {name}")
         return local
+    if entry.get("loader") in {"glotocr", "churro", "metatr"}:
+        raise ValueError("This set requires a user-obtained local copy; pass --data after reviewing its terms")
     target = cache_root() / expected[:2] / expected
     if target.is_file() and file_sha256(target) == expected:
         return target

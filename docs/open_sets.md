@@ -5,16 +5,16 @@ pins the upstream source (a GitHub repository or a Hugging Face dataset), a 40-h
 SHA-256 of every file the scorer reads. HeOCR Bench does not copy any set's images or references.
 
 ```sh
-pip install 'heocr-bench[external] @ git+https://github.com/HeOCR/heocr-bench.git'
+pip install 'heocr-bench[external] @ git+https://github.com/HeOCR/heocr-bench.git@BENCH_COMMIT'
 heocr-bench units --set rivok-v1-pages > units.jsonl           # unit ids and where each input is
 heocr-bench score --set rivok-v1-pages --preds ./submission    # fetches the pinned files, scores, prints JSON
 ```
 
-Without `--data`, the scorer fetches the pinned files from the upstream source at the registered revision
+For sets without restricted access, without `--data` the scorer fetches the pinned files from the upstream source at the registered revision
 into a content-addressed cache (`$HEOCR_BENCH_CACHE`, default `~/.cache/heocr-bench`). With
 `--data DIR`, it reads the same paths under `DIR`, for example a `git clone` checked out at the revision or
 an `hf download --revision` of the dataset. Every file is checked against its pin either way. Requests
-send the User-Agent `research-crawler/1.0`.
+send the User-Agent `research-crawler/1.0`. GlotOCR, CHURRO-DS and METATR require a user-obtained local copy via `--data`; the scorer does not download or redistribute them.
 
 ## Submissions
 
@@ -114,8 +114,7 @@ The 30 tests tagged `Hebr` (Hebrew script, Yiddish included) that are not `layou
 pages whose pinned `gold/<page_id>.json` holds them (5 documents). Each page's input is the manifest's
 `doc_path` (`pages/<page_id>.pdf` or `.png`). A prediction file holds the page's HTML output; an empty file
 fails every test on its page. Grading uses `omni-parse-bench==1.7.0`, the version the owner graded the
-published table with; install it with `pip install 'heocr-bench[omni]'`. The wheel's SHA-256 is pinned in
-the registry, and the scorer checks every installed file of the package against its distribution record.
+published table with; install it with `pip install 'heocr-bench[omni]'`. The wheel SHA-256 is recorded in the registry. The scorer checks installed package files against their local distribution record; this alone does not authenticate the wheel or its record. Install the published wheel with a hash-checked requirements file before scoring.
 Licence: per source (tests CC BY 4.0; FinePDFs pages ODC-BY; documents keep their owners' rights).
 
 ### CHURRO-DS, Hebrew (`churro-ds-heb`)
@@ -125,13 +124,13 @@ pages from the BiblIA and Pinkas collections. At the pinned revision they are al
 `data/test-00000-of-00003.parquet` (about 880 MB), the only file pinned. The reference is
 `cleaned_transcription`. The owner metric is the publisher's normalized Levenshtein similarity (higher is
 better), averaged over the pages; see [the external harness note](external/churro/README.md) for its
-source. The set overlaps the Pinkas and BiblIA sets and METATR's Hebrew pages.
+source. The dataset is for research purposes only: obtain it yourself and pass `--data`; do not redistribute it. The set overlaps the Pinkas and BiblIA sets and METATR's Hebrew pages; never pool CHURRO and METATR.
 
 ### METATR v1.0, Hebrew (`metatr`)
 
 The 10 rows of `data/test-00000-of-00001.parquet` whose `dataset` is `Churro-Hebrew`. The reference is
 `text`. METATR's evaluation code is not published, so no owner metric is computed. The dataset card states
-no licence; the pages come from CHURRO and keep its sources' conditions.
+no licence; permission for leaderboard use remains unresolved. Obtain it yourself and pass `--data` only where permitted. The pages are drawn from CHURRO’s test set and must never be pooled with CHURRO.
 
 ## Sets left out
 
