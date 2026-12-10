@@ -450,18 +450,22 @@ OWNERS = {"dictarashi": owner_dictarashi, "glotocr": owner_glotocr, "rivok": own
 
 def omni_scorer(entry):
     want = entry["owner_scorer"]
-    return checked_omni(want["package"], want["version"])
+    return checked_omni(want["package"], want["version"], want["wheel_sha256"])
 
 
 @lru_cache(maxsize=None)
-def checked_omni(package, version):
-    """omni-parse-bench at the registered version, every installed file matching its distribution RECORD."""
+def checked_omni(package, version, wheel_sha256):
+    """Require the hash-pinned wheel and check its installed package files against RECORD."""
     try:
         dist = metadata.distribution(package)
     except metadata.PackageNotFoundError:
-        raise ValueError(f"Install {package}=={version} (pip install 'heocr-bench[omni]')") from None
+        raise ValueError(f"Install {package}=={version} (install the pinned heocr-bench[omni] extra)") from None
     if dist.version != version:
         raise ValueError(f"{package} {dist.version} is installed; this set is graded with {version}")
+    origin = json.loads(dist.read_text("direct_url.json") or "{}")
+    digest = origin.get("archive_info", {}).get("hashes", {}).get("sha256")
+    if digest != wheel_sha256:
+        raise ValueError(f"{package}: reinstall using the hash-pinned heocr-bench[omni] extra")
     checked = 0
     for item in dist.files or ():
         if item.hash is None or not str(item).startswith("omni_parse_bench/"):
@@ -540,6 +544,7 @@ def report(set_id, preds_dir, data_dir=None):
         result["cer"] = counts["edits"] / counts["chars"]
     else:
         result["pass_rate"] = counts["passed"] / counts["tests"]
+        result["failure_share"] = (counts["tests"] - counts["passed"]) / counts["tests"]
     if counts["owner_metric"]:
         result["owner_metric"]["definition"] = entry["owner_metric"]["definition"]
     return result

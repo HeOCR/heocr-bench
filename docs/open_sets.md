@@ -114,7 +114,7 @@ The 30 tests tagged `Hebr` (Hebrew script, Yiddish included) that are not `layou
 pages whose pinned `gold/<page_id>.json` holds them (5 documents). Each page's input is the manifest's
 `doc_path` (`pages/<page_id>.pdf` or `.png`). A prediction file holds the page's HTML output; an empty file
 fails every test on its page. Grading uses `omni-parse-bench==1.7.0`, the version the owner graded the
-published table with; install it with `pip install 'heocr-bench[omni]'`. The wheel SHA-256 is recorded in the registry. The scorer checks installed package files against their local distribution record; this alone does not authenticate the wheel or its record. Install the published wheel with a hash-checked requirements file before scoring.
+published table with; use the `[external,omni]` extras in the pinned install command above. The extra installs the published wheel by SHA-256. The scorer checks the recorded installation hash and the installed package files against the distribution record. The CLI also reports failure share, which the leaderboard uses for lower-is-better ranking.
 Licence: per source (tests CC BY 4.0; FinePDFs pages ODC-BY; documents keep their owners' rights).
 
 ### CHURRO-DS, Hebrew (`churro-ds-heb`)
@@ -130,7 +130,7 @@ source. The dataset is for research purposes only: obtain it yourself and pass `
 
 The 10 rows of `data/test-00000-of-00001.parquet` whose `dataset` is `Churro-Hebrew`. The reference is
 `text`. METATR's evaluation code is not published, so no owner metric is computed. The dataset card states
-no licence; permission for leaderboard use remains unresolved. Obtain it yourself and pass `--data` only where permitted. The pages are drawn from CHURRO’s test set and must never be pooled with CHURRO.
+no licence. Obtain the data yourself and pass `--data` for local scoring. HeOCR redistributes neither the data nor predictions, and the leaderboard accepts only aggregate counts when intake opens. The pages are drawn from CHURRO’s test set and must never be pooled with CHURRO.
 
 ## Sets left out
 

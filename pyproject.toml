@@ -14,7 +14,7 @@ dependencies = ["rapidfuzz==3.13.0"]
 
 [project.optional-dependencies]
 external = ["Pillow>=10", "pyarrow>=16"]
-omni = ["omni-parse-bench==1.7.0"]
+omni = ["omni-parse-bench @ https://files.pythonhosted.org/packages/5a/40/1be5467c69344ad04e5c566661267aebdedc05b0d866827ace6e80c43437/omni_parse_bench-1.7.0-py3-none-any.whl#sha256=d51447762859ac09f81b7cd4a9ec072ad491d66b881f43e08972ff3cea150eb8"]
 
 [project.scripts]
 heocr-bench = "heocr_bench.cli:main"
