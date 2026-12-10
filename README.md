@@ -54,6 +54,25 @@ one sequence element and is sensitive to line breaks. Line CER needs
 verified line joins, which v0 lacks. Filtered line error rate is unavailable
 because the mask is projected at the character level.
 
+## Public external sets
+
+Eight public Hebrew OCR benchmarks made by others are registered with pinned upstream sources:
+`dictarashi-test`, `glotocr-heb`, `rivok-v1-oldbooks`, `rivok-v1-mixed-he`, `rivok-v1-pages`,
+`omniparse-heb`, `churro-ds-heb` and `metatr`. The scorer fetches each set's files from its own GitHub
+repository or Hugging Face dataset at the registered revision and checks every SHA-256. Nothing from these
+sets is copied here.
+
+```sh
+pip install 'heocr-bench[external] @ git+https://github.com/HeOCR/heocr-bench.git'
+heocr-bench units --set dictarashi-test > units.jsonl      # unit ids and where each input is
+heocr-bench score --set dictarashi-test --preds ./submission [--data ./local-copy]
+```
+
+Submissions use the same layout as above: one `<unit-id>.txt` per unit plus `metadata.json`. The report
+gives pooled micro CER (NFKC, then `line_fold_v1`) with its counts and, where the set has one, the
+owner's own metric computed by the owner's pinned code. OmniParseBench reports a test pass count instead.
+See [docs/open_sets.md](docs/open_sets.md) for each set's source, unit ids and metrics.
+
 ## External Hebrew OCR
 
 The [external benchmark harness](docs/external/README.md) reads native Pinkas
