@@ -54,7 +54,7 @@ def test_run_writes_submission_and_seal(tmp_path):
     assert seen == [("p1", "p1.png"), ("p2", "p2.png")]
     assert (tmp_path / "out" / "p2.txt").read_text() == "text of p2"
     meta = json.loads((tmp_path / "out" / "metadata.json").read_text())
-    assert meta["reader"] == "heocr" and meta["text_format"] == "plain"
+    assert meta["reader"] == "heocr" and meta["text_format"] == "heocr-cell-delimited"
     assert seal["complete"] and [p["status"] for p in seal["pages"]] == ["ok", "ok"]
     assert seal["pages"][0]["input_sha256"] == sha((folder / "p1.png").read_bytes())
     assert json.loads((tmp_path / "out" / "read-seal.json").read_text())["units"] == 2
@@ -110,10 +110,20 @@ def test_registered_line_set_is_cropped(tmp_path, monkeypatch):
     assert sizes == [(20, 10)]
 
 
-def test_omniparse_is_refused_until_the_converter_is_wired(tmp_path, monkeypatch):
+def test_omniparse_answer_is_html_from_heocr_json(tmp_path, monkeypatch):
+    page = tmp_path / "p.png"
+    Image.new("RGB", (8, 8), "white").save(page)
     monkeypatch.setattr(open_sets, "descriptor", lambda set_id: {"metric": "test_pass"})
-    with pytest.raises(ValueError, match="HTML"):
-        reproduce.run("omniparse-heb", "heocr", tmp_path / "out", reader=lambda p, u: ("ok", ""))
+    monkeypatch.setattr(open_sets, "unit_inputs", lambda set_id, data=None: [{"id": "pg", "document": "pages/pg.png"}])
+    monkeypatch.setattr(open_sets, "asset", lambda e, root, name: page)
+    blocks = {"blocks": [{"kind": "heading", "text": "A<b>", "level": 2}, {"kind": "figure"},
+                         {"kind": "table", "cells": [[{"text": "x", "colspan": 2}, {"text": "y"}]]},
+                         {"kind": "paragraph", "text": "l1\nl2", "label": "1."}]}
+    reproduce.run("omniparse-heb", "heocr", tmp_path / "out", reader=lambda p, u: ("ok", json.dumps(blocks)))
+    assert (tmp_path / "out" / "pg.txt").read_text() == (
+        '<h2>A&lt;b&gt;</h2>\n<table><tr><td colspan="2">x</td><td>y</td></tr></table>\n<p>1. l1<br>l2</p>')
+    with pytest.raises(ValueError, match="only the heocr adapter"):
+        reproduce.run("omniparse-heb", "tesseract", tmp_path / "out2", reader=lambda p, u: ("ok", ""))
 
 
 def test_unknown_and_unrunnable_systems_are_refused():

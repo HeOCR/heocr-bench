@@ -103,6 +103,41 @@ def _columns(source):
 
 # ------------------------------------------------------------------ systems
 
+def heocr_json_to_html(text):
+    """The HTML page answer of our published OmniParseBench run, from heocr's ``--format json`` output.
+
+    Copied from eval's adapter ``piece()`` (restricted-eval records/external_omni_reproduction_2026-12-08/run.py)
+    as used by the 0.4.19 read; figures are dropped, tables become ``<table>``, headings ``<hN>`` and the rest ``<p>``."""
+    import html
+
+    def esc(value):
+        return html.escape(value, quote=False).replace("\n", "<br>")
+
+    def piece(block):
+        if block["kind"] == "figure":
+            return ""
+        if block["kind"] == "table":
+            out = "<table>"
+            for row in block.get("cells") or []:
+                out += "<tr>"
+                for cell in row:
+                    attrs = "".join(' %s="%d"' % (key, cell[key]) for key in ("colspan", "rowspan") if cell.get(key, 1) != 1)
+                    out += "<td%s>%s</td>" % (attrs, esc(cell["text"]))
+                out += "</tr>"
+            return out + "</table>"
+        value = block.get("text") or ""
+        if block.get("label"):
+            value = block["label"] + ("" if "label_suffix_nothing" in block.get("flags", []) else " ") + value
+        if not value:
+            return ""
+        if block["kind"] == "heading":
+            level = min(max(block.get("level") or 1, 1), 6)
+            return "<h%d>%s</h%d>" % (level, esc(value), level)
+        return "<p>%s</p>" % esc(value)
+
+    return "\n".join(part for part in map(piece, json.loads(text)["blocks"]) if part)
+
+
 def read_heocr(spec, settings):
     """heocr from PyPI, defaults, one carrier per call: ``python -m heocr FILE --format text``, VLM off."""
     env = {**os.environ, "HEOCR_VLM": "off", "LC_ALL": "C", "LANG": "en_US.UTF-8", "OMP_THREAD_LIMIT": "1",
@@ -258,7 +293,9 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
         entry = open_sets.descriptor(set_id)
         root = Path(data_dir).resolve(strict=True) if data_dir is not None else None
         if entry["metric"] == "test_pass":
-            raise ValueError("OmniParseBench answers are HTML pages; the converter from our published runs is not wired yet")
+            if name != "heocr":
+                raise ValueError("OmniParseBench answers are HTML pages; only the heocr adapter of our published run is wired")
+            settings["format"] = "json"
         sources = open_sets.unit_inputs(set_id, data_dir)
     if limit is not None:
         sources = sources[:limit]
@@ -277,6 +314,8 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
             try:
                 path = materialise(set_id, entry, root, {k: v for k, v in source.items() if k != "id"}, scratch)
                 status, text = reader(path, unit)
+                if status == "ok" and settings.get("format") == "json" and name == "heocr":
+                    text = heocr_json_to_html(text)
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:  # recorded, never retried
                 status, text = f"error:{type(error).__name__}", ""
             target = out / f"{unit}.txt"

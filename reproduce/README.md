@@ -20,7 +20,7 @@ stays in the seal with its status and is not retried.
 |---|---|---|---|---|
 | DictaRashi | `dictarashi.py` | `dictarashi-test` | `heocr`, `tesseract` | `heocr-bench score` |
 | GlotOCR Bench | `glotocr.py` | `glotocr-heb` | `heocr` | `heocr-bench score` |
-| OmniParseBench | `omniparsebench.py` | `omniparse-heb` | none yet (`heocr` pending, see below) | `heocr-bench score` |
+| OmniParseBench | `omniparsebench.py` | `omniparse-heb` | `heocr` | `heocr-bench score` |
 | CHURRO-DS | `churro_ds.py` | `churro-ds-heb` | `heocr` | `heocr-bench score` |
 | DocAtlas-Bench Hebrew | `docatlas_hebrew.py` | `docatlas-hebrew` | `heocr`, `qwen35-9b`, `paddleocr-vl-1.8`, `deepseek-ocr-2` | the authors' code, pinned on the page |
 | HaZefira | `hazefira.py` | `hazefira-historical-press` | same four | Rivok Labs' page scorer, pinned on the page |
@@ -58,7 +58,6 @@ DocAtlas: the 66 `language == "he"` pages of the `test` split of `ahmedheakl/Doc
 
 ## Not yet in this change
 
-* OmniParseBench answers are an HTML page per carrier. The converter from heocr's output used by our published run
-  is not yet wired here, so the script refuses to run that set.
 * The page's "DeepSeek-OCR-2, cleaned" rows applied a cleaning rule fixed before scoring. The script writes the raw output.
+* OmniParseBench: `heocr` runs with `--format json`, and the result is converted to the HTML page answer by the adapter of our published run (copied from eval's `piece()`). No other system is wired for that set.
 * No script was run against real benchmark data for this change. The tests use invented inputs and stub readers only.

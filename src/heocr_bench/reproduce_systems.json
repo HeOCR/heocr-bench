@@ -15,7 +15,8 @@
     },
     "format": "text"
    },
-   "source": "https://pypi.org/project/heocr/"
+   "source": "https://pypi.org/project/heocr/",
+   "text_format": "heocr-cell-delimited"
   },
   "tesseract": {
    "display": "Tesseract heb (Best)",
@@ -129,7 +130,7 @@
    {
     "name": "heocr",
     "how": "script",
-    "note": "published row: heocr 0.4.19 defaults on the original carriers; not runnable here yet, because the HTML answer converter is not wired",
+    "note": "published row: heocr 0.4.19 defaults on the original carriers; --format json, converted to HTML pages as in the published run",
     "system": "heocr"
    },
    {
