@@ -144,3 +144,33 @@ def test_loop_tail_helpers():
     assert reproduce_qwen.periodic_tail(tokens) == 2
     assert reproduce_qwen.trim(tokens) == tokens[:12]
     assert reproduce_qwen.periodic_tail(list(range(300))) == 0
+
+
+def test_deepseek_clean_matches_the_registered_rule(tmp_path):
+    raw = "<|ref|>text<|/ref|><|det|>[[1, 2, 3, 4]]<|/det|>\nשלום עולם\n<|ref|>x<|/ref|><|det|>[[5]]<|/det|>\nend <|ref|>"
+    assert reproduce.clean_deepseek(raw) == "שלום עולם\nend "
+    folder = manifest_folder(tmp_path)
+    reproduce.run("docatlas-hebrew", "deepseek-ocr-2", tmp_path / "out", folder, settings={"clean": True},
+                  reader=lambda p, u: ("ok", raw))
+    assert (tmp_path / "out" / "p1.txt").read_text() == "שלום עולם\nend "
+    assert (tmp_path / "out" / "raw" / "p1.txt").read_text() == raw
+
+
+def test_pmod_inputs_are_fetched_by_pinned_path(tmp_path, monkeypatch):
+    import heocr_bench.data as data
+
+    image = tmp_path / "x.png"
+    Image.new("RGB", (8, 8), "white").save(image)
+    manifest = {"pages": [{"carriers": [{"id": "pmod-001-archive", "path": "images/pmod-001-archive.png", "sha256": "ab"}]}]}
+    monkeypatch.setattr(data, "split_descriptor", lambda set_id, split: {"manifest_sha256": "m"})
+    fetched = []
+
+    def read_asset(descriptor, root, name, expected):
+        fetched.append((name, expected))
+        return json.dumps(manifest).encode() if name == "manifest.json" else image.read_bytes()
+
+    monkeypatch.setattr(data, "read_asset", read_asset)
+    seen = []
+    seal = reproduce.run("p-mod-open-v0", "tesseract", tmp_path / "out", reader=lambda p, u: (seen.append(p.name) or ("ok", "t")))
+    assert seen == ["pmod-001-archive.png"] and seal["units"] == 1
+    assert ("images/pmod-001-archive.png", "ab") in fetched
