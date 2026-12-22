@@ -334,7 +334,7 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
     return seal
 
 
-LINE_SETS = {"hw-lines-dev-v1", "dictarashi-test", "rivok-v1-oldbooks", "rivok-v1-mixed-he"}
+LINE_SETS = {"hw-lines-kids-dev-v1", "dictarashi-test", "rivok-v1-oldbooks", "rivok-v1-mixed-he"}
 
 
 def main(argv=None):
