@@ -18,7 +18,7 @@ SCHEMA = "heocr.submission.v1"
 ROW_SCHEMA = "heocr.board-row.v1"
 # Sets whose public references and licence allow reader outputs to be committed to a public pull request. Adding a set
 # needs its owner terms checked and the evaluation team's approval; held-out and sealed sets are never listed here.
-SUBMISSION_SETS = ("p-mod-open-v0",)
+SUBMISSION_SETS = ("p-mod-open-v0", "hw-lines-dev-v1")
 TEXT_FORMATS = ("plain", "heocr-cell-delimited")
 READER_TYPES = ("open", "free-closed", "paid")
 MAX_TEXT = 400_000

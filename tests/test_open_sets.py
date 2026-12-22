@@ -323,7 +323,7 @@ def test_cli_score_and_units(dicta, tmp_path, capsys):
 
 def test_registered_external_sets_are_complete():
     expected = {"dictarashi-test", "glotocr-heb", "rivok-v1-oldbooks", "rivok-v1-mixed-he", "rivok-v1-pages",
-                "omniparse-heb", "churro-ds-heb", "metatr"}
+                "omniparse-heb", "churro-ds-heb", "metatr", "hw-lines-dev-v1"}
     assert set(open_sets.external_ids()) == expected
     for set_id in expected:
         entry = split_descriptor(set_id, "test")
@@ -334,3 +334,12 @@ def test_registered_external_sets_are_complete():
         assert (entry["owner_metric"] is None) == (set_id in {"omniparse-heb", "metatr"})
     utils, configs = open_sets.glotocr_tools(open_sets.descriptor("glotocr-heb"))
     assert utils.cer("אבג", "אבג") == 0 and configs.extract_default("  א ") == "א"
+
+
+def test_hwlines_loader_keeps_only_the_named_split(tmp_path):
+    rows = [{"file_name": "images/a1.png", "text": "invented one", "split": "DEV", "source_type": "x"},
+            {"file_name": "images/a2.png", "text": "invented two", "split": "TRAIN", "source_type": "x"}]
+    (tmp_path / "metadata.jsonl").write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    entry = {"files": {"metadata.jsonl": open_sets.file_sha256(tmp_path / "metadata.jsonl")}, "use_split": "DEV"}
+    units = open_sets.hwlines(entry, tmp_path.resolve())
+    assert [(u.id, u.reference, u.source) for u in units] == [("a1", "invented one", {"document": "images/a1.png"})]
