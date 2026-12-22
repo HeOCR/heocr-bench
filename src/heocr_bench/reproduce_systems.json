@@ -90,7 +90,7 @@
     "einops": "needed",
     "attn_implementation": "eager (the published run's fallback result)"
    },
-   "how": "GPU; transformers==4.46.3, einops, addict, easydict; trust_remote_code runs the model repo's code at the pinned revision. The output is raw; the site's cleaned row applied a rule registered before scoring"
+   "how": "GPU; transformers==4.46.3, einops, addict, easydict; trust_remote_code runs the model repo's code at the pinned revision. --clean applies the marker clean registered before scoring"
   }
  },
  "listed": {
@@ -239,7 +239,7 @@
    {
     "name": "DeepSeek-OCR-2, cleaned",
     "how": "script",
-    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "note": "the page's cleaned row: run with --clean (registered marker clean); raw output is kept in raw/",
     "system": "deepseek-ocr-2"
    }
   ],
@@ -265,7 +265,7 @@
    {
     "name": "DeepSeek-OCR-2, cleaned",
     "how": "script",
-    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "note": "the page's cleaned row: run with --clean (registered marker clean); raw output is kept in raw/",
     "system": "deepseek-ocr-2"
    }
   ]

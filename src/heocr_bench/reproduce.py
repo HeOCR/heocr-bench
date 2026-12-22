@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -136,6 +137,18 @@ def heocr_json_to_html(text):
         return "<p>%s</p>" % esc(value)
 
     return "\n".join(part for part in map(piece, json.loads(text)["blocks"]) if part)
+
+
+_GROUP = re.compile(r"<\|ref\|>.*?<\|/ref\|><\|det\|>.*?<\|/det\|>\n?", re.S)
+_STRAY = re.compile(r"<\|/?(?:ref|det)\|>")
+
+
+def clean_deepseek(text):
+    """DeepSeek marker clean, fixed before scoring: drop each ref/det group (and one newline), then stray tokens.
+
+    Copied from restricted-eval ocr2_docatlas_prep.py (sha256 37c18740f14af1c17dada0941dc761b326bdc030cca793849d4d9bf53d1edb2a,
+    lines 13-15), registered in vlm_third_party_qwen35_2026-12-20/AMENDMENT_1.md. The same clean is used for HaZefira."""
+    return _STRAY.sub("", _GROUP.sub("", text))
 
 
 def read_heocr(spec, settings):
@@ -319,6 +332,10 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:  # recorded, never retried
                 status, text = f"error:{type(error).__name__}", ""
             target = out / f"{unit}.txt"
+            if settings.get("clean") and name == "deepseek-ocr-2":
+                (out / "raw").mkdir(exist_ok=True)
+                (out / "raw" / f"{unit}.txt").write_text(text, encoding="utf-8")
+                text = clean_deepseek(text)
             target.write_text(text, encoding="utf-8")
             pages.append({"id": unit, "input_sha256": sha(path) if path and Path(path).is_file() else None,
                           "output_sha256": sha(target), "seconds": round(time.monotonic() - started, 3), "status": status})
@@ -352,6 +369,8 @@ def main(argv=None):
     parser.add_argument("--tesseract", help="path of the tesseract binary")
     parser.add_argument("--tessdata", type=Path, help="folder holding tessdata_best heb.traineddata")
     parser.add_argument("--heocr-version", help="the heocr release to require (default: the published release)")
+    parser.add_argument("--clean", action="store_true",
+                        help="deepseek-ocr-2: write the marker-cleaned text (the page's cleaned rows); raw output goes to raw/")
     parser.add_argument("--list", action="store_true", help="list this set's listed systems and how to get each")
     parser.add_argument("--score", action="store_true", help="run `heocr-bench score` on the result")
     args = parser.parse_args(argv)
@@ -368,6 +387,7 @@ def main(argv=None):
         parser.exit(2, "heocr-bench reproduce: --out is required\n")
     settings = {k: v for k, v in (("model_dir", args.model_dir), ("tesseract", args.tesseract),
                                   ("tessdata", args.tessdata), ("heocr_version", args.heocr_version)) if v}
+    settings["clean"] = args.clean
     try:
         run(args.set_id, args.system, args.out, args.data, args.limit, settings)
         if args.score:

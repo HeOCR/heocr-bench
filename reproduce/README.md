@@ -44,7 +44,7 @@ Systems and pins:
   at most 2,352,000 pixels, transformers 5.27.1.
 * `paddleocr-vl-1.8`: PaddlePaddle/PaddleOCR-VL-1.8 at `7ce6ff8e…`, recognizer only (no layout stage), prompt `OCR:`, greedy, transformers 5.25.0.
 * `deepseek-ocr-2`: deepseek-ai/DeepSeek-OCR-2 at `aaa02f38…`, its own `infer` with the markdown grounding prompt,
-  transformers 4.46.3. The model repo's code runs (`trust_remote_code`) at the pinned revision. Output is raw.
+  transformers 4.46.3. The model repo's code runs (`trust_remote_code`) at the pinned revision. Output is raw; `--clean` writes the marker-cleaned text (the page's cleaned rows) and keeps the raw text in `raw/`.
 
 The model systems need a GPU with about 24 GB. The model is downloaded at the pinned revision unless you pass `--model-dir` with a snapshot of it.
 
@@ -58,6 +58,5 @@ DocAtlas: the 66 `language == "he"` pages of the `test` split of `ahmedheakl/Doc
 
 ## Not yet in this change
 
-* The page's "DeepSeek-OCR-2, cleaned" rows applied a cleaning rule fixed before scoring. The script writes the raw output.
 * OmniParseBench: `heocr` runs with `--format json`, and the result is converted to the HTML page answer by the adapter of our published run (copied from eval's `piece()`). No other system is wired for that set.
 * No script was run against real benchmark data for this change. The tests use invented inputs and stub readers only.
