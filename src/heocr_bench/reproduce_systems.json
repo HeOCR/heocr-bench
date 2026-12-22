@@ -19,9 +19,9 @@
    "text_format": "heocr-cell-delimited"
   },
   "tesseract": {
-   "display": "Tesseract heb (Best)",
+   "display": "Tesseract heb",
    "kind": "runnable",
-   "version": "tessdata_best heb, OEM 1",
+   "version": "tesseract, heb.traineddata, OEM 1",
    "license": "Apache-2.0",
    "weights": "open",
    "how": "tesseract binary plus tessdata_best heb.traineddata (--tessdata DIR); PSM 3 for pages, PSM 7 for line sets",

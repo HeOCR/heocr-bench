@@ -363,7 +363,19 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
             pages.append({"id": unit, "input_sha256": sha(path) if path and Path(path).is_file() else None,
                           "output_sha256": sha(target), "seconds": round(time.monotonic() - started, 3), "status": status})
             print(f"{index}/{len(sources)} {unit} {status}", file=sys.stderr, flush=True)
-    meta = {"reader": spec["display"], "version": spec.get("version") or spec.get("revision") or spec.get("published_release", ""),
+    version = spec.get("version") or spec.get("revision") or spec.get("published_release", "")
+    if name == "heocr" and settings.get("heocr_version"):
+        version = settings["heocr_version"]
+    if name == "tesseract":  # name what actually ran: the binary and the exact language file, not a claim about its origin
+        data = Path(settings.get("tessdata") or "") / "heb.traineddata"
+        if data.is_file():
+            try:
+                found = subprocess.run([settings.get("tesseract") or "tesseract", "--version"], capture_output=True, text=True,
+                                       timeout=20).stdout.split()[1]
+            except (OSError, IndexError, subprocess.SubprocessError):
+                found = "?"
+            version = f"{found}, heb {sha(data)[:12]}"
+    meta = {"reader": spec["display"], "version": version,
             "license": spec.get("license", ""), "weights": spec.get("weights", "open"),
             "params": {"settings": {k: v for k, v in settings.items() if k in ("heocr_version", "lines", "format")}},
             "text_format": settings.get("text_format", spec.get("text_format", "plain"))}
