@@ -544,7 +544,8 @@
           "protocol": "open-external-v1",
           "normalization": "line_fold_v1",
           "normalization_source_sha256": "2e2627104be4f27dc3204787dd3ff4f8591d95d1d96294c65833d2773041d317",
-          "licence": "CC0 1.0 (HeOCR Hebrew handwriting lines v1; the DEV split is HeOCR's own internal DEV assignment, shown in the dataset's split column)"
+          "licence": "CC0 1.0 (HeOCR Hebrew handwriting lines v1; the DEV split is HeOCR's own internal DEV assignment, shown in the dataset's split column)",
+          "owner_metric": null
         }
       }
     }

@@ -331,7 +331,7 @@ def test_registered_external_sets_are_complete():
         assert len(entry["revision"]) == 40 and len(entry["manifest_sha256"]) == 64
         assert all(len(value) == 64 for value in entry["files"].values())
         assert entry["metric"] == ("test_pass" if set_id == "omniparse-heb" else "micro_cer")
-        assert (entry["owner_metric"] is None) == (set_id in {"omniparse-heb", "metatr"})
+        assert (entry["owner_metric"] is None) == (set_id in {"omniparse-heb", "metatr", "hw-lines-dev-v1"})
     utils, configs = open_sets.glotocr_tools(open_sets.descriptor("glotocr-heb"))
     assert utils.cer("אבג", "אבג") == 0 and configs.extract_default("  א ") == "א"
 
