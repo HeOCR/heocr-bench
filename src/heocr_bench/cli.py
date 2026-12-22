@@ -18,6 +18,10 @@ def main(argv=None):
         from . import reproduce
 
         return reproduce.main(arguments[1:])
+    if arguments[:1] == ["submission"]:  # check or score a leaderboard submission file (src/heocr_bench/submission.py)
+        from . import submission
+
+        return submission.main(arguments[1:])
     parser = argparse.ArgumentParser(prog="heocr-bench", description=__doc__)
     parser.add_argument("--version", action="version", version=version("heocr-bench"))
     commands = parser.add_subparsers(dest="command", required=True)
