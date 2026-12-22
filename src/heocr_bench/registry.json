@@ -277,7 +277,7 @@
           "family": "external",
           "reference_access": "public",
           "source": "https://huggingface.co/datasets/HeOCR/hebrew-handwriting-lines-v1",
-          "revision": "ba945dc27d936aeec7951be83bfbc61c046f1d5f",
+          "revision": "e8d9a2811403e18b43a1d2d506bddbd297c68bc5",
           "loader": "hwlines",
           "use_split": "DEV",
           "use_source_type": "kids",
@@ -374,7 +374,7 @@
             "images/led734003c8ad.png": "ed734003c8ad4cff5eb7f88be4c61bc1ea9ced158fde68631f9d8e523ffe653a",
             "images/lbc46b15b4bcc.png": "bc46b15b4bccbd17cf46a94d5ae95204dd1e4e6bf858975e95a79c81ed26018b"
           },
-          "manifest_sha256": "372097e0559527d2c79379f932894645c2a487735b2db499434ff6dab9f8676d",
+          "manifest_sha256": "c59d3d42e37fcc5991438b66528e11f9f201e20765e003621be5099c05ebaf06",
           "headline_view": "all",
           "metric": "micro_cer",
           "units": 90,
