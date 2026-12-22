@@ -192,8 +192,8 @@ def read_heocr(spec, settings):
             out = Path(folder) / "out"
             args = command + [str(path), "--format", form, "-o", str(out)] + (["--tesseract", tesseract] if tesseract else [])
             done = subprocess.run(args, env=env, capture_output=True, timeout=settings.get("timeout", 1800))
-            if done.returncode != 0 or not out.is_file():
-                return "failed", ""
+            if done.returncode != 0 or not out.is_file() or b"unread" in done.stderr:
+                return "failed", ""  # an unread page is a failed read, never an empty answer
             return "ok", out.read_text(encoding="utf-8")
     return read
 
