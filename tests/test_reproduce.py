@@ -154,3 +154,23 @@ def test_deepseek_clean_matches_the_registered_rule(tmp_path):
                   reader=lambda p, u: ("ok", raw))
     assert (tmp_path / "out" / "p1.txt").read_text() == "שלום עולם\nend "
     assert (tmp_path / "out" / "raw" / "p1.txt").read_text() == raw
+
+
+def test_pmod_inputs_are_fetched_by_pinned_path(tmp_path, monkeypatch):
+    import heocr_bench.data as data
+
+    image = tmp_path / "x.png"
+    Image.new("RGB", (8, 8), "white").save(image)
+    manifest = {"pages": [{"carriers": [{"id": "pmod-001-archive", "path": "images/pmod-001-archive.png", "sha256": "ab"}]}]}
+    monkeypatch.setattr(data, "split_descriptor", lambda set_id, split: {"manifest_sha256": "m"})
+    fetched = []
+
+    def read_asset(descriptor, root, name, expected):
+        fetched.append((name, expected))
+        return json.dumps(manifest).encode() if name == "manifest.json" else image.read_bytes()
+
+    monkeypatch.setattr(data, "read_asset", read_asset)
+    seen = []
+    seal = reproduce.run("p-mod-open-v0", "tesseract", tmp_path / "out", reader=lambda p, u: (seen.append(p.name) or ("ok", "t")))
+    assert seen == ["pmod-001-archive.png"] and seal["units"] == 1
+    assert ("images/pmod-001-archive.png", "ab") in fetched

@@ -18,6 +18,7 @@ stays in the seal with its status and is not retried.
 
 | Page card | Script | Set id | Systems you can run | Scorer |
 |---|---|---|---|---|
+| P-mod-open v0 (the leaderboard's set) | `pmod_open.py` | `p-mod-open-v0` | `heocr`, `tesseract` | `heocr-bench score` |
 | DictaRashi | `dictarashi.py` | `dictarashi-test` | `heocr`, `tesseract` | `heocr-bench score` |
 | GlotOCR Bench | `glotocr.py` | `glotocr-heb` | `heocr` | `heocr-bench score` |
 | OmniParseBench | `omniparsebench.py` | `omniparse-heb` | `heocr` | `heocr-bench score` |

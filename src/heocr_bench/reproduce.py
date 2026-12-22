@@ -54,11 +54,31 @@ def manifest_inputs(root):
             raise ValueError(f"{row['id']}: the file differs from the manifest")
     return [{"id": row["id"], "manifest_path": row["path"]} for row in rows]
 
+PMOD = "p-mod-open-v0"
+
+
+def pmod_inputs(root):
+    """P-mod-open v0: the 65 public carrier images listed by the pinned manifest (no reference is read)."""
+    from .data import read_asset, split_descriptor
+
+    descriptor = split_descriptor(PMOD, "test")
+    manifest = json.loads(read_asset(descriptor, root, "manifest.json", descriptor["manifest_sha256"]))
+    return descriptor, [{"id": member["id"], "pmod_path": member["path"], "sha256": member["sha256"]}
+                        for page in manifest["pages"] for member in page["carriers"]]
+
+
 def materialise(set_id, entry, root, source, scratch):
     """The local file a system reads for one unit: the pinned file itself, or a crop or an image written to ``scratch``.
 
     ``source`` is the unit's input description from ``heocr-bench units`` (no reference text)."""
     scratch = Path(scratch)
+    if "pmod_path" in source:
+        from .data import read_asset
+
+        data = read_asset(entry, root, source["pmod_path"], source["sha256"])
+        target = Path(scratch) / source["pmod_path"].rsplit("/", 1)[-1]
+        target.write_bytes(data)
+        return target
     if "manifest_path" in source:
         return Path(root) / source["manifest_path"]
     if "document" in source:
@@ -302,10 +322,13 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
     if set_id in MANIFEST_SETS:
         entry, root = None, Path(data_dir).resolve(strict=True)
         sources = manifest_inputs(root)
+    elif set_id == PMOD:
+        root = Path(data_dir).resolve(strict=True) if data_dir is not None else None
+        entry, sources = pmod_inputs(root)
     else:
         entry = open_sets.descriptor(set_id)
         root = Path(data_dir).resolve(strict=True) if data_dir is not None else None
-        if entry["metric"] == "test_pass":
+        if entry.get("metric") == "test_pass":
             if name != "heocr":
                 raise ValueError("OmniParseBench answers are HTML pages; only the heocr adapter of our published run is wired")
             settings["format"] = "json"
