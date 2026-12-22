@@ -1,0 +1,273 @@
+{
+ "schema": "heocr.bench.reproduce-systems.v1",
+ "systems": {
+  "heocr": {
+   "display": "heocr",
+   "kind": "runnable",
+   "published_release": "0.4.19",
+   "license": "Apache-2.0",
+   "weights": "open",
+   "how": "pip install heocr==VERSION from PyPI; defaults, VLM off, one carrier per call (python -m heocr FILE --format text)",
+   "settings": {
+    "env": {
+     "HEOCR_VLM": "off",
+     "LC_ALL": "C"
+    },
+    "format": "text"
+   },
+   "source": "https://pypi.org/project/heocr/",
+   "text_format": "heocr-cell-delimited"
+  },
+  "tesseract": {
+   "display": "Tesseract heb (Best)",
+   "kind": "runnable",
+   "version": "tessdata_best heb, OEM 1",
+   "license": "Apache-2.0",
+   "weights": "open",
+   "how": "tesseract binary plus tessdata_best heb.traineddata (--tessdata DIR); PSM 3 for pages, PSM 7 for line sets",
+   "source": "https://github.com/tesseract-ocr/tessdata_best"
+  },
+  "qwen35-9b": {
+   "display": "Qwen3.5-9B, plain-text prompt",
+   "kind": "runnable",
+   "repo": "Qwen/Qwen3.5-9B",
+   "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+   "license": "Apache-2.0",
+   "weights": "open",
+   "text_format": "plain",
+   "prompt": "Read all the text in this Hebrew page image in natural reading order. Keep the original spelling, punctuation and numbers. Return plain text only, without Markdown or commentary.",
+   "settings": {
+    "greedy": true,
+    "max_new_tokens": 8192,
+    "repetition_penalty": 1.05,
+    "loop_stop": true,
+    "thinking": false,
+    "max_pixels": 2352000,
+    "dtype": "bfloat16",
+    "transformers": "5.27.1"
+   },
+   "how": "GPU with about 24 GB; transformers==5.27.1; model at the pinned revision (downloaded unless --model-dir)"
+  },
+  "paddleocr-vl-1.8": {
+   "display": "PaddleOCR-VL-1.8, plain-text prompt",
+   "kind": "runnable",
+   "repo": "PaddlePaddle/PaddleOCR-VL-1.8",
+   "revision": "7ce6ff8e4aac449e61f6086641912161b09216ae",
+   "license": "Apache-2.0",
+   "weights": "open",
+   "text_format": "plain",
+   "prompt": "OCR:",
+   "settings": {
+    "mode": "whole page, recognizer only (no PP-DocLayoutV4 layout stage), task OCR",
+    "greedy": true,
+    "max_new_tokens": 4096,
+    "max_pixels": 1003520,
+    "dtype": "bfloat16",
+    "transformers": "5.25.0"
+   },
+   "how": "GPU; transformers==5.25.0; model at the pinned revision (downloaded unless --model-dir)"
+  },
+  "deepseek-ocr-2": {
+   "display": "DeepSeek-OCR-2",
+   "kind": "runnable",
+   "repo": "deepseek-ai/DeepSeek-OCR-2",
+   "revision": "aaa02f3811945a91062062994c5c4a3f4c0af2b0",
+   "license": "Apache-2.0",
+   "weights": "open",
+   "text_format": "plain",
+   "prompt": "<image>\n<|grounding|>Convert the document to markdown. ",
+   "settings": {
+    "base_size": 1024,
+    "image_size": 768,
+    "crop_mode": true,
+    "eval_mode": true,
+    "greedy": true,
+    "max_new_tokens": 8192,
+    "no_repeat_ngram_size": 35,
+    "dtype": "bfloat16",
+    "trust_remote_code": true,
+    "transformers": "4.46.3",
+    "einops": "needed",
+    "attn_implementation": "eager (the published run's fallback result)"
+   },
+   "how": "GPU; transformers==4.46.3, einops, addict, easydict; trust_remote_code runs the model repo's code at the pinned revision. The output is raw; the site's cleaned row applied a rule registered before scoring"
+  }
+ },
+ "listed": {
+  "dictarashi-test": [
+   {
+    "name": "DictaRashi",
+    "how": "owner-published",
+    "note": "the authors' own result, republished from their README; model is public (Dicta, CC BY-NC 4.0)"
+   },
+   {
+    "name": "heb_rashi7",
+    "how": "open-not-wrapped",
+    "note": "community Tesseract-format model; public weights; we have no run record for it, so no pinned settings; use the owner's instructions"
+   },
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19, defaults",
+    "system": "heocr"
+   },
+   {
+    "name": "Tesseract heb (Best)",
+    "how": "script",
+    "note": "one line per call at PSM 7",
+    "system": "tesseract"
+   }
+  ],
+  "glotocr-heb": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19; the set is gated, obtain it yourself and pass --data",
+    "system": "heocr"
+   }
+  ],
+  "omniparse-heb": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19 defaults on the original carriers; --format json, converted to HTML pages as in the published run",
+    "system": "heocr"
+   },
+   {
+    "name": "Tesseract",
+    "how": "open-not-wrapped",
+    "note": "Tesseract is public, but we have no run record or settings for this row"
+   },
+   {
+    "name": "Indra OCR",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Surya OCR 2",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; open weights"
+   },
+   {
+    "name": "Surya OCR 2.5",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; open weights"
+   },
+   {
+    "name": "Datalab accurate",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Datalab balanced",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "chandra-ocr-2",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; open weights"
+   },
+   {
+    "name": "LlamaParse",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "dots.mocr",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; open weights"
+   },
+   {
+    "name": "Extend",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Gemini 4 Argon",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Reducto",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Azure",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Gemini 3.8 Flash",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   },
+   {
+    "name": "Mistral OCR",
+    "how": "owner-published",
+    "note": "figure published by the benchmark's owner or a third party; we did not run it; hosted"
+   }
+  ],
+  "churro-ds-heb": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19; the dataset is research-only, obtain it yourself and pass --data",
+    "system": "heocr"
+   }
+  ],
+  "docatlas-hebrew": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19 defaults",
+    "system": "heocr"
+   },
+   {
+    "name": "Qwen3.5-9B, plain-text prompt",
+    "how": "script",
+    "note": "",
+    "system": "qwen35-9b"
+   },
+   {
+    "name": "PaddleOCR-VL-1.8, plain-text prompt",
+    "how": "script",
+    "note": "",
+    "system": "paddleocr-vl-1.8"
+   },
+   {
+    "name": "DeepSeek-OCR-2, cleaned",
+    "how": "script",
+    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "system": "deepseek-ocr-2"
+   }
+  ],
+  "hazefira-historical-press": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "published row: heocr 0.4.19 defaults",
+    "system": "heocr"
+   },
+   {
+    "name": "Qwen3.5-9B, plain-text prompt",
+    "how": "script",
+    "note": "",
+    "system": "qwen35-9b"
+   },
+   {
+    "name": "PaddleOCR-VL-1.8, plain-text prompt",
+    "how": "script",
+    "note": "",
+    "system": "paddleocr-vl-1.8"
+   },
+   {
+    "name": "DeepSeek-OCR-2, cleaned",
+    "how": "script",
+    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "system": "deepseek-ocr-2"
+   }
+  ]
+ }
+}

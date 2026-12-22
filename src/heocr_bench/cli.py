@@ -3,6 +3,7 @@
 import argparse
 from importlib.metadata import version
 import json
+import sys
 from pathlib import Path
 
 from . import external, open_sets
@@ -12,6 +13,11 @@ from .scoring import replay_comparison, score_submission
 
 
 def main(argv=None):
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    if arguments[:1] == ["reproduce"]:  # run a listed system on an external set (src/heocr_bench/reproduce.py)
+        from . import reproduce
+
+        return reproduce.main(arguments[1:])
     parser = argparse.ArgumentParser(prog="heocr-bench", description=__doc__)
     parser.add_argument("--version", action="version", version=version("heocr-bench"))
     commands = parser.add_subparsers(dest="command", required=True)
