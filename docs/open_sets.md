@@ -132,6 +132,11 @@ The 10 rows of `data/test-00000-of-00001.parquet` whose `dataset` is `Churro-Heb
 `text`. METATR's evaluation code is not published, so no owner metric is computed. The dataset card states
 no licence. Obtain the data yourself and pass `--data` for local scoring. HeOCR redistributes neither the data nor predictions, and the leaderboard accepts only aggregate counts when intake opens. The pages are drawn from CHURRO’s test set and must never be pooled with CHURRO.
 
+## Running the listed systems
+
+`reproduce/` has one script per set listed on the external benchmarks page. Each runs a system from its public release, with
+the settings of our published run, and writes a submission for `heocr-bench score`. See [reproduce/README.md](../reproduce/README.md).
+
 ## Sets left out
 
 * HebOCRBench v1: the public participant pack withholds its references; scoring is done by its organizers.

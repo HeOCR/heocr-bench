@@ -23,4 +23,4 @@ heocr-bench = "heocr_bench.cli:main"
 Repository = "https://github.com/HeOCR/heocr-bench"
 
 [tool.setuptools.package-data]
-heocr_bench = ["registry.json", "owner/glotocr/*"]
+heocr_bench = ["registry.json", "owner/glotocr/*", "reproduce_systems.json"]
