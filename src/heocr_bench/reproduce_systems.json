@@ -19,9 +19,9 @@
    "text_format": "heocr-cell-delimited"
   },
   "tesseract": {
-   "display": "Tesseract heb (Best)",
+   "display": "Tesseract heb",
    "kind": "runnable",
-   "version": "tessdata_best heb, OEM 1",
+   "version": "tesseract, heb.traineddata, OEM 1",
    "license": "Apache-2.0",
    "weights": "open",
    "how": "tesseract binary plus tessdata_best heb.traineddata (--tessdata DIR); PSM 3 for pages, PSM 7 for line sets",
@@ -90,7 +90,7 @@
     "einops": "needed",
     "attn_implementation": "eager (the published run's fallback result)"
    },
-   "how": "GPU; transformers==4.46.3, einops, addict, easydict; trust_remote_code runs the model repo's code at the pinned revision. The output is raw; the site's cleaned row applied a rule registered before scoring"
+   "how": "GPU; transformers==4.46.3, einops, addict, easydict; trust_remote_code runs the model repo's code at the pinned revision. --clean applies the marker clean registered before scoring"
   }
  },
  "listed": {
@@ -239,7 +239,7 @@
    {
     "name": "DeepSeek-OCR-2, cleaned",
     "how": "script",
-    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "note": "the page's cleaned row: run with --clean (registered marker clean); raw output is kept in raw/",
     "system": "deepseek-ocr-2"
    }
   ],
@@ -265,8 +265,22 @@
    {
     "name": "DeepSeek-OCR-2, cleaned",
     "how": "script",
-    "note": "raw output; the cleaning rule is applied by the scorer side",
+    "note": "the page's cleaned row: run with --clean (registered marker clean); raw output is kept in raw/",
     "system": "deepseek-ocr-2"
+   }
+  ],
+  "p-mod-open-v0": [
+   {
+    "name": "heocr",
+    "how": "script",
+    "note": "any published release: --heocr-version X.Y.Z; defaults, VLM off",
+    "system": "heocr"
+   },
+   {
+    "name": "Tesseract heb (Best)",
+    "how": "script",
+    "note": "pages at PSM 3",
+    "system": "tesseract"
    }
   ]
  }

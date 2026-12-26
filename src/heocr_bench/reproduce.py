@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -53,11 +54,31 @@ def manifest_inputs(root):
             raise ValueError(f"{row['id']}: the file differs from the manifest")
     return [{"id": row["id"], "manifest_path": row["path"]} for row in rows]
 
+PMOD = "p-mod-open-v0"
+
+
+def pmod_inputs(root):
+    """P-mod-open v0: the 65 public carrier images listed by the pinned manifest (no reference is read)."""
+    from .data import read_asset, split_descriptor
+
+    descriptor = split_descriptor(PMOD, "test")
+    manifest = json.loads(read_asset(descriptor, root, "manifest.json", descriptor["manifest_sha256"]))
+    return descriptor, [{"id": member["id"], "pmod_path": member["path"], "sha256": member["sha256"]}
+                        for page in manifest["pages"] for member in page["carriers"]]
+
+
 def materialise(set_id, entry, root, source, scratch):
     """The local file a system reads for one unit: the pinned file itself, or a crop or an image written to ``scratch``.
 
     ``source`` is the unit's input description from ``heocr-bench units`` (no reference text)."""
     scratch = Path(scratch)
+    if "pmod_path" in source:
+        from .data import read_asset
+
+        data = read_asset(entry, root, source["pmod_path"], source["sha256"])
+        target = Path(scratch) / source["pmod_path"].rsplit("/", 1)[-1]
+        target.write_bytes(data)
+        return target
     if "manifest_path" in source:
         return Path(root) / source["manifest_path"]
     if "document" in source:
@@ -138,6 +159,18 @@ def heocr_json_to_html(text):
     return "\n".join(part for part in map(piece, json.loads(text)["blocks"]) if part)
 
 
+_GROUP = re.compile(r"<\|ref\|>.*?<\|/ref\|><\|det\|>.*?<\|/det\|>\n?", re.S)
+_STRAY = re.compile(r"<\|/?(?:ref|det)\|>")
+
+
+def clean_deepseek(text):
+    """DeepSeek marker clean, fixed before scoring: drop each ref/det group (and one newline), then stray tokens.
+
+    Copied from restricted-eval ocr2_docatlas_prep.py (sha256 37c18740f14af1c17dada0941dc761b326bdc030cca793849d4d9bf53d1edb2a,
+    lines 13-15), registered in vlm_third_party_qwen35_2026-12-20/AMENDMENT_1.md. The same clean is used for HaZefira."""
+    return _STRAY.sub("", _GROUP.sub("", text))
+
+
 def read_heocr(spec, settings):
     """heocr from PyPI, defaults, one carrier per call: ``python -m heocr FILE --format text``, VLM off."""
     env = {**os.environ, "HEOCR_VLM": "off", "LC_ALL": "C", "LANG": "en_US.UTF-8", "OMP_THREAD_LIMIT": "1",
@@ -161,7 +194,10 @@ def read_heocr(spec, settings):
             done = subprocess.run(args, env=env, capture_output=True, timeout=settings.get("timeout", 1800))
             if done.returncode != 0 or not out.is_file():
                 return "failed", ""
-            return "ok", out.read_text(encoding="utf-8")
+            text = out.read_text(encoding="utf-8")
+            if not text.strip() and b"unread" in done.stderr:
+                return "failed", ""  # a page the reader left entirely unread is a failed read, not an empty answer
+            return "ok", text
     return read
 
 
@@ -289,10 +325,13 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
     if set_id in MANIFEST_SETS:
         entry, root = None, Path(data_dir).resolve(strict=True)
         sources = manifest_inputs(root)
+    elif set_id == PMOD:
+        root = Path(data_dir).resolve(strict=True) if data_dir is not None else None
+        entry, sources = pmod_inputs(root)
     else:
         entry = open_sets.descriptor(set_id)
         root = Path(data_dir).resolve(strict=True) if data_dir is not None else None
-        if entry["metric"] == "test_pass":
+        if entry.get("metric") == "test_pass":
             if name != "heocr":
                 raise ValueError("OmniParseBench answers are HTML pages; only the heocr adapter of our published run is wired")
             settings["format"] = "json"
@@ -319,11 +358,27 @@ def run(set_id, name, out, data_dir=None, limit=None, settings=None, reader=None
             except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:  # recorded, never retried
                 status, text = f"error:{type(error).__name__}", ""
             target = out / f"{unit}.txt"
+            if settings.get("clean") and name == "deepseek-ocr-2":
+                (out / "raw").mkdir(exist_ok=True)
+                (out / "raw" / f"{unit}.txt").write_text(text, encoding="utf-8")
+                text = clean_deepseek(text)
             target.write_text(text, encoding="utf-8")
             pages.append({"id": unit, "input_sha256": sha(path) if path and Path(path).is_file() else None,
                           "output_sha256": sha(target), "seconds": round(time.monotonic() - started, 3), "status": status})
             print(f"{index}/{len(sources)} {unit} {status}", file=sys.stderr, flush=True)
-    meta = {"reader": spec["display"], "version": spec.get("version") or spec.get("revision") or spec.get("published_release", ""),
+    version = spec.get("version") or spec.get("revision") or spec.get("published_release", "")
+    if name == "heocr" and settings.get("heocr_version"):
+        version = settings["heocr_version"]
+    if name == "tesseract":  # name what actually ran: the binary and the exact language file, not a claim about its origin
+        data = Path(settings.get("tessdata") or "") / "heb.traineddata"
+        if data.is_file():
+            try:
+                found = subprocess.run([settings.get("tesseract") or "tesseract", "--version"], capture_output=True, text=True,
+                                       timeout=20).stdout.split()[1]
+            except (OSError, IndexError, subprocess.SubprocessError):
+                found = "?"
+            version = f"{found}, heb {sha(data)[:12]}"
+    meta = {"reader": spec["display"], "version": version,
             "license": spec.get("license", ""), "weights": spec.get("weights", "open"),
             "params": {"settings": {k: v for k, v in settings.items() if k in ("heocr_version", "lines", "format")}},
             "text_format": settings.get("text_format", spec.get("text_format", "plain"))}
@@ -352,6 +407,8 @@ def main(argv=None):
     parser.add_argument("--tesseract", help="path of the tesseract binary")
     parser.add_argument("--tessdata", type=Path, help="folder holding tessdata_best heb.traineddata")
     parser.add_argument("--heocr-version", help="the heocr release to require (default: the published release)")
+    parser.add_argument("--clean", action="store_true",
+                        help="deepseek-ocr-2: write the marker-cleaned text (the page's cleaned rows); raw output goes to raw/")
     parser.add_argument("--list", action="store_true", help="list this set's listed systems and how to get each")
     parser.add_argument("--score", action="store_true", help="run `heocr-bench score` on the result")
     args = parser.parse_args(argv)
@@ -368,6 +425,7 @@ def main(argv=None):
         parser.exit(2, "heocr-bench reproduce: --out is required\n")
     settings = {k: v for k, v in (("model_dir", args.model_dir), ("tesseract", args.tesseract),
                                   ("tessdata", args.tessdata), ("heocr_version", args.heocr_version)) if v}
+    settings["clean"] = args.clean
     try:
         run(args.set_id, args.system, args.out, args.data, args.limit, settings)
         if args.score:
