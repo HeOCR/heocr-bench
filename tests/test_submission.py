@@ -94,3 +94,20 @@ def test_cli_check_and_score(tmp_path, invented_set, capsys):
     bad = write(tmp_path, make(set="rivok-v1-pages"))
     with pytest.raises(SystemExit):
         main(["submission", "check", str(bad)])
+
+
+def test_units_lists_the_page_set_without_its_references(monkeypatch, capsys):
+    from heocr_bench import reproduce
+    from heocr_bench.cli import main
+
+    monkeypatch.setattr(reproduce, "pmod_inputs", lambda root: (None, [{"id": "page-1", "pmod_path": "images/page-1.png", "sha256": "0" * 64}]))
+    main(["units", "--set", "p-mod-open-v0"])
+    assert json.loads(capsys.readouterr().out) == {"id": "page-1", "document": "images/page-1.png", "sha256": "0" * 64}
+
+
+def test_help_names_the_submission_command(capsys):
+    from heocr_bench.cli import main
+
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    assert "heocr-bench submission" in " ".join(capsys.readouterr().out.split())
