@@ -11,6 +11,18 @@ heocr-bench submission score my-submission.json     # the board row, aggregates 
 
 `--data DIR` uses a local copy of the pinned set. Without it the scorer fetches the exact public revision.
 
+## Get the images
+
+Download the set at the revision the scorer pins (`revision` in [registry.json](../src/heocr_bench/registry.json)). `units` lists every unit id with
+the path of its image, one JSON object per line:
+
+```sh
+hf download HeOCR/p-mod-open-v0 --repo-type dataset --revision 8a333595aa86eada04af089845347b28134fd31b --local-dir p-mod-open-v0
+heocr-bench units --set p-mod-open-v0 --data p-mod-open-v0
+```
+
+Run your reader once on each image, and put its text under the unit's id. The reference texts are public too: please don't tune on them.
+
 ## Format `heocr.submission.v1`
 
 ```json
@@ -34,8 +46,7 @@ heocr-bench submission score my-submission.json     # the board row, aggregates 
   object, such as the parameter count) are optional.
 * `settings`: 20 to 4,000 characters, enough for a reviewer to rerun the system: version, model files, command, prompt.
 * `text_format`: `plain`, or `heocr-cell-delimited` when table cells are separated by the literal ` | `.
-* `predictions`: exactly one entry for each unit id of the set (`heocr-bench units --set ID` for external sets; the
-  carrier ids in the manifest for P-mod-open v0). Empty text is allowed and means the reader found no text. Texts are
+* `predictions`: exactly one entry for each unit id of the set (`heocr-bench units --set ID`). Empty text is allowed and means the reader found no text. Texts are
   valid UTF-8 without control characters, at most 400,000 characters each and 24 MB in all.
 
 ## What is scored
