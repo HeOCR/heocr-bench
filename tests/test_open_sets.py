@@ -323,7 +323,7 @@ def test_cli_score_and_units(dicta, tmp_path, capsys):
 
 def test_registered_external_sets_are_complete():
     expected = {"dictarashi-test", "glotocr-heb", "rivok-v1-oldbooks", "rivok-v1-mixed-he", "rivok-v1-pages",
-                "omniparse-heb", "churro-ds-heb", "metatr"}
+                "omniparse-heb", "churro-ds-heb", "metatr", "hw-lines-kids-dev-v1"}
     assert set(open_sets.external_ids()) == expected
     for set_id in expected:
         entry = split_descriptor(set_id, "test")
@@ -331,6 +331,16 @@ def test_registered_external_sets_are_complete():
         assert len(entry["revision"]) == 40 and len(entry["manifest_sha256"]) == 64
         assert all(len(value) == 64 for value in entry["files"].values())
         assert entry["metric"] == ("test_pass" if set_id == "omniparse-heb" else "micro_cer")
-        assert (entry["owner_metric"] is None) == (set_id in {"omniparse-heb", "metatr"})
+        assert (entry["owner_metric"] is None) == (set_id in {"omniparse-heb", "metatr", "hw-lines-kids-dev-v1"})
     utils, configs = open_sets.glotocr_tools(open_sets.descriptor("glotocr-heb"))
     assert utils.cer("אבג", "אבג") == 0 and configs.extract_default("  א ") == "א"
+
+
+def test_hwlines_loader_keeps_only_the_named_split_and_source_type(tmp_path):
+    rows = [{"file_name": "images/a1.png", "text": "invented one", "split": "DEV", "source_type": "x"},
+            {"file_name": "images/a2.png", "text": "invented two", "split": "TRAIN", "source_type": "x"},
+            {"file_name": "images/a3.png", "text": "invented three", "split": "DEV", "source_type": "y"}]
+    (tmp_path / "metadata.jsonl").write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    entry = {"files": {"metadata.jsonl": open_sets.file_sha256(tmp_path / "metadata.jsonl")}, "use_split": "DEV", "use_source_type": "x"}
+    units = open_sets.hwlines(entry, tmp_path.resolve())
+    assert [(u.id, u.reference, u.source) for u in units] == [("a1", "invented one", {"document": "images/a1.png"})]
