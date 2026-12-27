@@ -84,6 +84,21 @@ A table matches exactly when its shape, `header_rows`, every cell's position and
   - `reverse_words`: reverses the word order of each line that contains Hebrew. This is for readers that fix the characters but keep words in visual order;
   - `visual_to_logical`: reverses each line that contains Hebrew, then restores digit and Latin runs to left-to-right. This is for readers that keep the layer's visual string. Because such a string is the mirror image of the logical one, bracket order is restored without remapping bracket code points.
 
+## References made from spreadsheets
+
+A reference converted from the publisher's spreadsheet can hold structure that nobody can see on the printed page:
+
+- blank spacer columns between groups of columns;
+- a year or a label that spans two columns, one of them always empty;
+- blank rows between parts of the table.
+
+A reader that copies the page perfectly doesn't return these, so it scores below 1 on every metric here, structure-only ones included. The usual sign is a prediction that has every printed figure and is short of the reference by exactly the number of empty columns. That is not a reader fault.
+
+The scorer doesn't remove them. With such references:
+
+- compare two readers on the same pages, and don't read a score as the share of the table that is right;
+- before looking for lost columns, count the reference columns that are empty or nearly empty.
+
 ## Not here yet
 
 These come with the 0032 preregistration:
