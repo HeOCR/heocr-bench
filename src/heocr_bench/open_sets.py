@@ -352,7 +352,20 @@ def omniparse(entry, root):
     return units
 
 
-LOADERS = {"dictarashi": dictarashi, "glotocr": glotocr, "rivok": rivok, "churro": churro, "metatr": metatr,
+def hwlines(entry, root):
+    """HeOCR Hebrew handwriting lines v1 (CC0): line images of one split and source type, and the text each writer was asked to copy.
+
+    The registered set is the children's DEV lines only. Released HeOCR readers trained on the adult DEV lines."""
+    units = []
+    for row in read_jsonl(asset(entry, root, "metadata.jsonl")):
+        if row["split"] != entry["use_split"] or row["source_type"] != entry["use_source_type"]:
+            continue
+        key = file_id(PurePosixPath(row["file_name"]).stem)
+        units.append(Unit(key, row["text"], {"document": row["file_name"]}, {"source_type": row["source_type"]}))
+    return units
+
+
+LOADERS = {"hwlines": hwlines, "dictarashi": dictarashi, "glotocr": glotocr, "rivok": rivok, "churro": churro, "metatr": metatr,
            "omniparse": omniparse}
 
 
