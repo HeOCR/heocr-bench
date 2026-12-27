@@ -54,6 +54,10 @@ one sequence element and is sensitive to line breaks. Line CER needs
 verified line joins, which v0 lacks. Filtered line error rate is unavailable
 because the mask is projected at the character level.
 
+## Leaderboard submissions
+
+A reader's outputs on a public set go in one JSON file, checked and scored by `heocr-bench submission`; see [the submission format](docs/submission.md).
+
 ## Public external sets
 
 Eight public Hebrew OCR benchmarks made by others are registered with pinned upstream sources:

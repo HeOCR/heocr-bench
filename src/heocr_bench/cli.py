@@ -18,7 +18,13 @@ def main(argv=None):
         from . import reproduce
 
         return reproduce.main(arguments[1:])
-    parser = argparse.ArgumentParser(prog="heocr-bench", description=__doc__)
+    if arguments[:1] == ["submission"]:  # check or score a leaderboard submission file (src/heocr_bench/submission.py)
+        from . import submission
+
+        return submission.main(arguments[1:])
+    parser = argparse.ArgumentParser(prog="heocr-bench", description=__doc__,
+                                     epilog="Also: heocr-bench submission check|score FILE (a leaderboard submission file) and "
+                                            "heocr-bench reproduce --help (run a listed system on a public set).")
     parser.add_argument("--version", action="version", version=version("heocr-bench"))
     commands = parser.add_subparsers(dest="command", required=True)
     for name, description in (("score", "Score one complete submission"),
@@ -28,8 +34,8 @@ def main(argv=None):
         command.add_argument("--split", default="test")
         command.add_argument("--preds", type=Path, required=True)
         command.add_argument("--data", type=Path, help="Use a local copy of the same pinned public bundle")
-    units = commands.add_parser("units", help="List an external open set's unit ids and where each input is")
-    units.add_argument("--set", dest="set_id", required=True, choices=open_sets.external_ids())
+    units = commands.add_parser("units", help="List a public set's unit ids and where each input is")
+    units.add_argument("--set", dest="set_id", required=True, choices=["p-mod-open-v0", *open_sets.external_ids()])
     units.add_argument("--data", type=Path, help="Use a local copy of the upstream files at the pinned revision")
     external.add_command(commands)
     args = parser.parse_args(argv)
@@ -37,7 +43,14 @@ def main(argv=None):
         return external.run(args, parser)
     try:
         if args.command == "units":
-            for row in open_sets.unit_inputs(args.set_id, args.data):
+            if args.set_id == "p-mod-open-v0":  # its own bundle: the manifest is read, never a reference
+                from .reproduce import pmod_inputs
+
+                root = args.data.resolve(strict=True) if args.data is not None else None
+                rows = [{"id": row["id"], "document": row["pmod_path"], "sha256": row["sha256"]} for row in pmod_inputs(root)[1]]
+            else:
+                rows = open_sets.unit_inputs(args.set_id, args.data)
+            for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True))
             return None
         descriptor = split_descriptor(args.set_id, args.split)
