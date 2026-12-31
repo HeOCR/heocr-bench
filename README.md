@@ -1,5 +1,7 @@
 # HeOCR Bench
 
+**🌐 Website: [heocr.org](https://heocr.org)** · [Benchmarks](https://heocr.org/benchmarks.html)
+
 HeOCR Bench scores OCR submissions against versioned reference sets. The
 first registry entry is P-mod-open v0, a real held-out benchmark of modern
 unpointed Hebrew print.
